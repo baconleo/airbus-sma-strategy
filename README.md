@@ -1,37 +1,37 @@
+# SMA Crossover Backtest & Optimization — Airbus (`AIR.PA`)
 
+Educational Python project aimed at exploring a Simple Moving Average (SMA) crossover trend-following strategy, evaluating its local robustness, and comparing its performance against a buy-and-hold baseline.
 
+## Objectives
+This project is primarily educational: discovering core finance concepts (Simple Moving Averages (SMA), Sharpe ratio, max drawdown, total/annualized return, excess return vs. buy-and-hold, composite z-score, local neighborhood robustness, and look-ahead bias) and practicing them on a simple Python example by structuring a modular backtesting pipeline with pandas, numpy, yfinance, and matplotlib.
 
-# Backtest & Optimisation SMA Crossover — Airbus (`AIR.PA`)
+## Methodology
+1. **Signals (`signals.py`)**: computes `ma_fast` (short window) and `ma_slow` (long window). If `ma_fast > ma_slow`, the position is held (`1`); otherwise, exit to cash (`0`), with a time lag to prevent look-ahead bias.
+2. **Grid search & scoring (`optimization.py`)**: evaluates `(ma_fast, ma_slow)` pairs with `ma_fast < ma_slow`, then computes a standardized composite `z_score`:
+   - `0.4` × **Sharpe ratio** z-score
+   - `0.4` × **strategy return** z-score
+   - `0.2` × **max drawdown** z-score (penalizing deeper drawdowns according to the sign convention used)
+3. **Local robustness (`optimization.py`)**: compares the `z_score` of the optimal pair (`RobustnessReport`) against its neighbors to check whether it sits on a stable plateau or an isolated spike.
+4. **Visualization (`plotting.py`)**: 3D surface (`ma_fast`, `ma_slow`, `z_score`) highlighting the best pair.
 
-Projet pédagogique en Python visant à explorer une stratégie de suivi de tendance par croisement de moyennes mobiles simples (SMA), évaluer sa robustesse locale et comparer ses performances à un *buy & hold*.
+## Project Structure
+- `data.py`: price downloading (`yfinance`) and cleaning.
+- `signals.py`: moving averages and positions.
+- `backtest.py`: returns, equity curve, and performance metrics.
+- `optimization.py`: backtest grid, `compute_z_score`, and `RobustnessReport`.
+- `plotting.py`: 3D surface plot.
+- `main.py`: entry point, chart export to `outputs/`, and summary `DataFrame` (including `excess_return`).
 
-## Objectifs 
-Ce projet a avant tout un but pédagogique : découvrir des notions de base en finance (moyennes mobiles simples (SMA),ratio de Sharpe, max drawdown, rendement total/annualisé, l'excess return face au buy & hold, le z-score composite, la robustesse locale par voisinage et le biais d'anticipation) et les manipuler sur un exemple simple en Python en structurant un pipeline de backtest modulaire avec pandas, numpy, yfinance et matplotlib.
-
-## Méthodologie
-1. **Signaux (`signals.py`)** : calcul de `ma_fast` (fenêtre courte) et `ma_slow` (fenêtre longue). Si `ma_fast > ma_slow`, la position est maintenue (`1`) ; sinon, sortie du marché (`0`), avec décalage temporel pour éviter l'anticipation.
-2. **Grid search & score (`optimization.py`)** : évaluation des couples `(ma_fast, ma_slow)` avec `ma_fast < ma_slow`, puis calcul d'un `z_score` composite standardisé :
-   - `0.4` × z-score du **ratio de Sharpe**
-   - `0.4` × z-score du **rendement de la stratégie**
-   - `0.2` × z-score du **max drawdown** (pénalisant les chutes les plus profondes selon la convention de signe retenue)
-3. **Robustesse locale (`optimization.py`)** : comparaison du `z_score` du couple optimal (`RobustnessReport`) avec celui de ses voisins pour vérifier s'il s'agit d'un plateau stable ou d'un pic isolé.
-4. **Visualisation (`plotting.py`)** : surface 3D (`ma_fast`, `ma_slow`, `z_score`) mettant en évidence le meilleur couple.
-
-## Structure du projet
-- `data.py` : téléchargement (`yfinance`) et nettoyage des cours.
-- `signals.py` : moyennes mobiles et positions.
-- `backtest.py` : rendements, courbe d'équité et métriques de performance.
-- `optimization.py` : grille de backtest, `compute_z_score` et `RobustnessReport`.
-- `plotting.py` : tracé de la surface 3D.
-- `main.py` : point d'entrée, export des graphiques dans `outputs/` et synthèse en `DataFrame` (incluant `excess_return`).
-
-## Résultats (`AIR.PA`, depuis le 1er janvier 2008)
-| Métrique | Stratégie SMA (meilleur couple) | Buy & Hold |
+## Results (`AIR.PA`, since January 1, 2008)
+| Metric | SMA Strategy (best pair) | Buy & Hold |
 | :--- | :---: | :---: |
-| Rendement annualisé | 5,8 % | 10,9 % |
+| Annualized return | 5.8% | 10.9% |
 
-Sur cette fenêtre longue incluant des chocs majeurs (2008–2009, Covid en 2020), le suivi de tendance par SMA reste en retrait face au *buy & hold* brut.
-## Visualisation
+Over this long window including major shocks (2008–2009, COVID-19 in 2020), SMA trend-following lags behind raw buy-and-hold.
 
-![Surface 3D du z-score pour AIR.PA depuis 2008](outputs/AIR_PA_2008-01-01_surface.png)
+## Visualization
+
+## Visualization
+
+![Z-score heatmap for AIR.PA since 2008](outputs/AIR_PA_2008-01-01_heatmap.png)
 
